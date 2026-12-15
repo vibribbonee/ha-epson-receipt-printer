@@ -34,8 +34,8 @@ def test_every_job_selects_the_euro_code_page():
 @pytest.fixture
 async def entry(hass):
     entry = MockConfigEntry(
-        domain=DOMAIN, unique_id="192.168.0.20:9100", title="Receipts",
-        data={"name": "Receipts", "host": "192.168.0.20", "port": 9100},
+        domain=DOMAIN, unique_id="192.0.2.20:9100", title="Receipts",
+        data={"name": "Receipts", "host": "192.0.2.20", "port": 9100},
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -62,12 +62,12 @@ async def test_reconfigure_moves_the_printer_to_its_new_address(hass, entry):
         "custom_components.epson_receipt_printer.config_flow._can_connect", return_value=True
     ):
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"host": "192.168.0.45", "port": 9100}
+            result["flow_id"], {"host": "192.0.2.45", "port": 9100}
         )
     assert result["reason"] == "reconfigure_successful"
-    assert entry.data["host"] == "192.168.0.45"
+    assert entry.data["host"] == "192.0.2.45"
     assert entry.data["name"] == "Receipts"
-    assert entry.unique_id == "192.168.0.45:9100"
+    assert entry.unique_id == "192.0.2.45:9100"
 
 
 async def test_reconfigure_reports_an_unreachable_printer(hass, entry):
@@ -78,7 +78,7 @@ async def test_reconfigure_reports_an_unreachable_printer(hass, entry):
         "custom_components.epson_receipt_printer.config_flow._can_connect", return_value=False
     ):
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], {"host": "192.168.0.99", "port": 9100}
+            result["flow_id"], {"host": "192.0.2.99", "port": 9100}
         )
     assert result["errors"] == {"base": "cannot_connect"}
-    assert entry.data["host"] == "192.168.0.20"
+    assert entry.data["host"] == "192.0.2.20"
