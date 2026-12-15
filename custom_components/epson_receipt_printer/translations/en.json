@@ -120,7 +120,7 @@
           "description": "Auto prints it when a paid-back checklist is supplied."
         },
         "bonus_type": {
-          "name": "Bonus code type",
+          "name": "Code type",
           "description": "Auto preserves the existing detection rules; select a type to override them."
         },
         "barcode_height": {

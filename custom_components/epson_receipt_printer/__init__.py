@@ -135,6 +135,45 @@ def _get_print_lock(hass: HomeAssistant, entry_id: str) -> asyncio.Lock:
     return locks[entry_id]
 
 
+_TODO_PREFIXES = {"checkbox": "[ ] ", "bullet": "* ", "dash": "- ", "none": "", "number": None}
+
+
+async def _prepare_blocks(hass: HomeAssistant, blocks: list[dict]) -> list[dict]:
+    """Check each content block; load images and turn to-do lists into text."""
+    prepared = []
+    for index, source in enumerate(blocks, start=1):
+        block = dict(source)
+        kind = block["type"]
+        if kind == "text":
+            if not block.get("text", "").strip():
+                raise ServiceValidationError(f"Epson text block {index} needs non-empty text.")
+            block["text"] = block["text"].strip()
+        elif kind == "image":
+            image_path = block.get("image_path", "").strip()
+            if not image_path:
+                raise ServiceValidationError(f"Epson image block {index} needs image_path.")
+            try:
+                block["image_data"] = await hass.async_add_executor_job(_read_image, hass, image_path)
+            except (OSError, ValueError) as err:
+                raise ServiceValidationError(
+                    f"Epson image block {index} could not read {image_path}: {err}"
+                ) from err
+        elif kind == "todo_list":
+            list_entity = block.get("entity_id", "")
+            if not list_entity:
+                raise ServiceValidationError(f"Epson to-do block {index} needs entity_id.")
+            items = await _async_todo_items(hass, list_entity)
+            prefix = _TODO_PREFIXES[block["item_prefix"]]
+            lines = [f"{number}. {item}" if prefix is None else f"{prefix}{item}"
+                     for number, item in enumerate(items, start=1)]
+            block["type"] = "text"
+            block["text"] = "\n".join(lines) if lines else "No active items"
+        elif kind in ("qr", "barcode") and not block.get("data", "").strip():
+            raise ServiceValidationError(f"Epson {kind} block {index} needs data.")
+        prepared.append(block)
+    return prepared
+
+
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register actions whether or not a printer entry is loaded yet."""
 
@@ -148,52 +187,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             if blocks is not None:
                 if not blocks:
                     raise ServiceValidationError("Provide at least one Epson content block.")
-                prepared_blocks = []
-                for index, source in enumerate(blocks, start=1):
-                    block = dict(source)
-                    if block["type"] == "text":
-                        if not block.get("text", "").strip():
-                            raise ServiceValidationError(f"Epson text block {index} needs non-empty text.")
-                        block["text"] = block["text"].strip()
-                    elif block["type"] == "image":
-                        image_path = block.get("image_path", "").strip()
-                        if not image_path:
-                            raise ServiceValidationError(f"Epson image block {index} needs image_path.")
-                        try:
-                            block["image_data"] = await hass.async_add_executor_job(
-                                _read_image, hass, image_path
-                            )
-                        except (OSError, ValueError) as err:
-                            raise ServiceValidationError(
-                                f"Epson image block {index} could not read {image_path}: {err}"
-                            ) from err
-                    elif block["type"] == "todo_list":
-                        list_entity = block.get("entity_id", "")
-                        if not list_entity:
-                            raise ServiceValidationError(
-                                f"Epson to-do block {index} needs entity_id."
-                            )
-                        items = await _async_todo_items(hass, list_entity)
-                        prefixes = {
-                            "checkbox": "[ ] ",
-                            "bullet": "* ",
-                            "dash": "- ",
-                            "none": "",
-                            "number": None,
-                        }
-                        prefix = prefixes[block["item_prefix"]]
-                        lines = [
-                            f"{number}. {item}" if prefix is None else f"{prefix}{item}"
-                            for number, item in enumerate(items, start=1)
-                        ]
-                        block["type"] = "text"
-                        block["text"] = "\n".join(lines) if lines else "No active items"
-                    elif block["type"] in ("qr", "barcode"):
-                        if not block.get("data", "").strip():
-                            raise ServiceValidationError(
-                                f"Epson {block['type']} block {index} needs data."
-                            )
-                    prepared_blocks.append(block)
+                prepared_blocks = await _prepare_blocks(hass, blocks)
                 async with _get_print_lock(hass, entry.entry_id):
                     await hass.async_add_executor_job(
                         print_blocks,
@@ -278,4 +272,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: config_entries.ConfigEnt
 
 async def async_unload_entry(hass: HomeAssistant, entry: config_entries.ConfigEntry) -> bool:
     """Unload one printer entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unloaded := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        hass.data.get(DOMAIN, {}).get("print_locks", {}).pop(entry.entry_id, None)
+    return unloaded
