@@ -8,7 +8,6 @@ from datetime import datetime
 
 from PIL import Image, ImageOps
 
-
 # ESC @ resets the printer; ESC t 19 selects code page PC858 (CP858), which
 # has the euro sign and the accented letters CP437 lacks.
 INIT = b"\x1b@\x1bt\x13"

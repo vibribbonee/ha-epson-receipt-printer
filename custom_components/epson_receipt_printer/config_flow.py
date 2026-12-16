@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 
 import voluptuous as vol
-
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.helpers.selector import (
@@ -31,7 +30,7 @@ async def _can_connect(host: str, port: int) -> bool:
         writer.close()
         await writer.wait_closed()
         return True
-    except (OSError, asyncio.TimeoutError):
+    except (TimeoutError, OSError):
         return False
 
 
@@ -62,7 +61,7 @@ class EpsonReceiptPrinterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return moved
         await self.async_set_unique_id(f"{host.lower()}:{port}")
         self._abort_if_unique_id_configured()
-        name = f"Epson TM-T70II at {host}"
+        name = "Epson TM-T70II"
         self.context["title_placeholders"] = {"name": name}
         self._discovered_data = {
             CONF_NAME: name,
@@ -115,7 +114,7 @@ class EpsonReceiptPrinterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 await self.async_set_unique_id(f"{host.lower()}:{port}")
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(
-                    title=user_input[CONF_NAME].strip() or f"Epson at {host}",
+                    title=user_input[CONF_NAME].strip() or "Epson TM-T70II",
                     data={CONF_NAME: user_input[CONF_NAME].strip(), CONF_HOST: host, CONF_PORT: port},
                 )
 
