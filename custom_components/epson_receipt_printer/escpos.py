@@ -95,7 +95,8 @@ def _bonus_code(value: str, code_type: str, barcode_height: int, qr_size: int) -
 
 
 def _style(size: str = "normal", bold: bool = False, underline: bool = False, font: str = "A") -> bytes:
-    size_flag = {"normal": 0x00, "double_height": 0x10, "double_width": 0x20, "double": 0x30}[size]
+    # GS ! n: the low four bits set the height, the high four the width.
+    size_flag = {"normal": 0x00, "double_height": 0x01, "double_width": 0x10, "double": 0x11}[size]
     return (
         b"\x1bM" + (b"\x00" if font == "A" else b"\x01")
         + b"\x1bE" + (b"\x01" if bold else b"\x00")

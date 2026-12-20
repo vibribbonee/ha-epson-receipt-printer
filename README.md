@@ -2,35 +2,40 @@
 
 # Epson ESC/POS Receipt Printer
 
-Turn Home Assistant lists and automations into paper receipts on a networked ESC/POS printer.
+Prints Home Assistant to-do lists, notes and automation messages as receipts on a network ESC/POS printer.
 
 [![Add to Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=vibribbonee&repository=ha-epson-receipt-printer&category=integration)
 
-## Features
+<img src="docs/receipt.jpg" alt="A shopping list printed from a to-do list" width="640">
 
-- **Print receipts and lists.** Send formatted text or print items directly from a Home Assistant to-do list.
-- **Add barcodes and QR codes.** Include a loyalty code or other scannable text.
-- **Print over the local network.** Use a networked ESC/POS printer, typically on TCP port 9100.
+## What it prints
 
-## Install
+- **Shopping lists** straight from any to-do list, with checkboxes, who printed it and a loyalty barcode.
+- **Text**, with sizes, bold and alignment, or blocks of text, images, QR codes and barcodes.
+- An **Online** sensor shows whether the printer can be reached. It follows the printer if its IP address changes.
 
-Install from Marketplace using the button above, then restart Home Assistant. Then go to **Settings → Devices & services → Add integration → Epson ESC/POS Receipt Printer**. Enter the printer’s address and port.
+## Setup
 
-## Print a receipt
+1. Install with the button above and restart Home Assistant.
+2. **Settings → Devices & services → Add integration → Epson ESC/POS Receipt Printer.** Enter the printer's IP address (port 9100 is standard).
 
-In Home Assistant, open **Developer Tools → Actions**, select **Epson ESC/POS Receipt Printer: Print text**, and choose your printer. The action can also run in an automation.
+## Print
+
+```yaml
+action: epson_receipt_printer.print_shopping_list
+data:
+  entity_id: todo.shopping_list
+```
 
 ```yaml
 action: epson_receipt_printer.print_text
 data:
-  config_entry_id: YOUR_PRINTER_CONFIG_ENTRY_ID
-  text: "Shopping list: apples, milk, bread"
+  text: "Bins out tonight"
+  text_size: double
 ```
 
-[Receipt and shopping-list printing options](custom_components/epson_receipt_printer/services.yaml)
+With more than one printer, add `config_entry_id` (pick the printer in the action editor). All options are in **Developer Tools → Actions**.
 
-## Contributing
+## License
 
-Pull requests are welcome. Describe the change and how you tested it.
-
-[MIT license](LICENSE). OpenAI Codex assisted with development, testing, and documentation.
+[MIT](LICENSE)

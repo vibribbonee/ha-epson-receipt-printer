@@ -53,7 +53,7 @@ BLOCK_SCHEMA = vol.Schema(
 
 PRINT_TEXT_SCHEMA = vol.Schema(
     {
-        vol.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string,
         vol.Optional("text"): cv.string,
         vol.Optional("blocks"): [BLOCK_SCHEMA],
         vol.Optional("alignment", default="left"): vol.In(("left", "center", "right")),
@@ -67,7 +67,7 @@ PRINT_TEXT_SCHEMA = vol.Schema(
 )
 PRINT_SHOPPING_LIST_SCHEMA = vol.Schema(
     {
-        vol.Required(ATTR_CONFIG_ENTRY_ID): cv.string,
+        vol.Optional(ATTR_CONFIG_ENTRY_ID): cv.string,
         vol.Required(CONF_ENTITY_ID): cv.entity_id,
         vol.Optional("store", default="Shopping"): cv.string,
         vol.Optional("user", default=""): cv.string,
@@ -117,9 +117,19 @@ async def _async_todo_items(hass: HomeAssistant, list_entity: str) -> list[str]:
 
 
 def _get_printer_entry(
-    hass: HomeAssistant, entry_id: str
+    hass: HomeAssistant, entry_id: str | None
 ) -> config_entries.ConfigEntry:
-    """Resolve a loaded printer entry across Home Assistant versions."""
+    """Resolve a loaded printer entry; with one printer, picking it is optional."""
+    if not entry_id:
+        loaded = [
+            entry for entry in hass.config_entries.async_entries(DOMAIN)
+            if entry.state is config_entries.ConfigEntryState.LOADED
+        ]
+        if len(loaded) == 1:
+            return loaded[0]
+        raise ServiceValidationError(
+            "Choose a printer." if loaded else "No Epson printer is set up."
+        )
     get_entry = getattr(service, "async_get_config_entry", None)
     if get_entry is not None:
         return get_entry(hass, DOMAIN, entry_id)
@@ -185,7 +195,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register actions whether or not a printer entry is loaded yet."""
 
     async def async_print_text(call: ServiceCall) -> None:
-        entry = _get_printer_entry(hass, call.data[ATTR_CONFIG_ENTRY_ID])
+        entry = _get_printer_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
         try:
             blocks = call.data.get("blocks")
             text = call.data.get("text", "")
@@ -224,7 +234,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             raise HomeAssistantError(f"Could not print to {entry.title}: {err}") from err
 
     async def async_print_shopping_list(call: ServiceCall) -> None:
-        entry = _get_printer_entry(hass, call.data[ATTR_CONFIG_ENTRY_ID])
+        entry = _get_printer_entry(hass, call.data.get(ATTR_CONFIG_ENTRY_ID))
         list_entity = call.data[CONF_ENTITY_ID]
         try:
             items = await _async_todo_items(hass, list_entity)

@@ -82,3 +82,31 @@ async def test_reconfigure_reports_an_unreachable_printer(hass, entry):
         )
     assert result["errors"] == {"base": "cannot_connect"}
     assert entry.data["host"] == "192.0.2.20"
+
+
+def test_text_sizes_use_gs_exclamation_bits():
+    """GS ! n: height in the low four bits, width in the high four."""
+    from custom_components.epson_receipt_printer.escpos import _style
+
+    assert _style("normal").endswith(b"\x1d!\x00")
+    assert _style("double_height").endswith(b"\x1d!\x01")
+    assert _style("double_width").endswith(b"\x1d!\x10")
+    assert _style("double").endswith(b"\x1d!\x11")
+
+
+async def test_with_one_printer_choosing_it_is_optional(hass, entry):
+    with patch("custom_components.epson_receipt_printer.escpos.send_raw") as send:
+        await hass.services.async_call(
+            DOMAIN, "print_text", {"blocks": [{"type": "text", "text": "Hello"}]}, blocking=True,
+        )
+    assert send.called
+
+    second = MockConfigEntry(domain=DOMAIN, unique_id="192.0.2.21:9100", title="Kitchen",
+                             data={"name": "Kitchen", "host": "192.0.2.21", "port": 9100})
+    second.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(second.entry_id)
+    await hass.async_block_till_done()
+    with pytest.raises(ServiceValidationError, match="Choose a printer"):
+        await hass.services.async_call(
+            DOMAIN, "print_text", {"blocks": [{"type": "text", "text": "Hello"}]}, blocking=True,
+        )

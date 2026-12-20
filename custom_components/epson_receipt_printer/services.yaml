@@ -1,7 +1,7 @@
 print_text:
   fields:
     config_entry_id:
-      required: true
+      required: false
       selector:
         config_entry:
           integration: epson_receipt_printer
@@ -69,7 +69,7 @@ print_text:
 print_shopping_list:
   fields:
     config_entry_id:
-      required: true
+      required: false
       selector:
         config_entry:
           integration: epson_receipt_printer

@@ -38,7 +38,8 @@
       "description": "Print plain text or compose a receipt from styled text, images, to-do lists, QR codes, barcodes, and spacing blocks.",
       "fields": {
         "config_entry_id": {
-          "name": "Printer"
+          "name": "Printer",
+          "description": "Leave empty if you have one printer."
         },
         "text": {
           "name": "Text",
@@ -78,7 +79,8 @@
       "description": "Print the active items from a Home Assistant to-do list.",
       "fields": {
         "config_entry_id": {
-          "name": "Receipt printer"
+          "name": "Printer",
+          "description": "Leave empty if you have one printer."
         },
         "entity_id": {
           "name": "To-do list"
