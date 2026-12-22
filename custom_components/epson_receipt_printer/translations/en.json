@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Add an ESC/POS printer",
-        "description": "Use the printer's IP address and raw TCP port (usually 9100).",
+        "title": "Add a receipt printer",
+        "description": "An Epson or other ESC/POS printer: address and port (usually 9100).",
         "data": {
           "name": "Printer name",
           "host": "Host or IP address",
@@ -16,7 +16,7 @@
       },
       "reconfigure": {
         "title": "Change printer address",
-        "description": "Use the printer's new IP address or host name and raw TCP port (usually 9100).",
+        "description": "Its new address and port (usually 9100).",
         "data": {
           "host": "Host or IP address",
           "port": "TCP port"
@@ -24,18 +24,18 @@
       }
     },
     "error": {
-      "cannot_connect": "Could not connect to the printer. Check its address, port, and network connection."
+      "cannot_connect": "No answer from the printer. Check the address and port."
     },
     "abort": {
-      "already_configured": "This printer is already configured.",
+      "already_configured": "This printer is already set up.",
       "unsupported_device": "This Epson printer model is not supported.",
-      "reconfigure_successful": "The printer address was updated."
+      "reconfigure_successful": "Saved."
     }
   },
   "services": {
     "print_text": {
       "name": "Print text",
-      "description": "Print plain text or compose a receipt from styled text, images, to-do lists, QR codes, barcodes, and spacing blocks.",
+      "description": "Print text, or a receipt made of blocks.",
       "fields": {
         "config_entry_id": {
           "name": "Printer",
@@ -43,11 +43,11 @@
         },
         "text": {
           "name": "Text",
-          "description": "Text to print. Newlines are preserved. Use this or Composed content."
+          "description": "Newlines are kept. Use this or Composed content."
         },
         "blocks": {
           "name": "Composed content",
-          "description": "Ordered styled text, image, to-do list, QR, barcode, and spacing blocks. Image paths are relative to /config/www."
+          "description": "Text, image, to-do, QR, barcode and space blocks. Paths are under /config/www."
         },
         "alignment": {
           "name": "Alignment"
@@ -66,11 +66,11 @@
         },
         "printable_width_mm": {
           "name": "Printable width",
-          "description": "Select the roll width loaded in the TM-T70II. This setting controls image placement."
+          "description": "The roll width loaded in the printer."
         },
         "cut_paper": {
           "name": "Cut paper",
-          "description": "Disable this when you want to tear the receipt manually."
+          "description": "Off to tear by hand."
         }
       }
     },
@@ -96,7 +96,7 @@
         },
         "bonus": {
           "name": "Barcode or QR data",
-          "description": "Use auto to detect legacy underscore-prefixed QR, EAN-13 numbers, or Code 128."
+          "description": "Printed as a QR code or barcode."
         },
         "title_alignment": {
           "name": "Heading alignment"
@@ -111,19 +111,18 @@
           "name": "Bold shopping items"
         },
         "item_prefix": {
-          "name": "Item prefix",
-          "description": "Choose checkboxes, bullets, dashes, numbering, or no prefix."
+          "name": "Item prefix"
         },
         "show_timestamp": {
           "name": "Print timestamp"
         },
         "thank_you": {
           "name": "Thank-you message",
-          "description": "Auto prints it when a paid-back checklist is supplied."
+          "description": "Auto: only with a paid-back list."
         },
         "bonus_type": {
           "name": "Code type",
-          "description": "Auto preserves the existing detection rules; select a type to override them."
+          "description": "Auto picks from the data."
         },
         "barcode_height": {
           "name": "Barcode height",
@@ -135,7 +134,7 @@
         },
         "cut_paper": {
           "name": "Cut paper",
-          "description": "Disable this when you want to tear the receipt manually."
+          "description": "Off to tear by hand."
         }
       }
     }

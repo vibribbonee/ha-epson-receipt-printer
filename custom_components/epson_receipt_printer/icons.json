@@ -1,0 +1,10 @@
+{
+  "services": {
+    "print_text": {
+      "service": "mdi:receipt-text-outline"
+    },
+    "print_shopping_list": {
+      "service": "mdi:cart-outline"
+    }
+  }
+}
